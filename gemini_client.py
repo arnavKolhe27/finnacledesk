@@ -49,4 +49,54 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: Start timer and create client
+    start_time = time.time()
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    
+    try:
+        # Step 2 & 3: Retry loop with API call
+        from tenacity import Retrying
+        for attempt in Retrying(
+            stop=stop_after_attempt(3),
+            wait=wait_exponential(multiplier=1, min=1, max=4),
+            reraise=True
+        ):
+            with attempt:
+                response = client.models.generate_content(
+                    model=MODEL_NAME,
+                    contents=message_text,
+                    config=types.GenerateContentConfig(system_instruction=system_instruction)
+                )
+        
+        # Step 4: Extract reply text
+        reply = getattr(response, "text", "") or ""
+        
+        # Step 5: Extract and validate token counts
+        usage = response.usage_metadata
+        if not hasattr(usage, "prompt_token_count") or \
+           not hasattr(usage, "candidates_token_count") or \
+           not hasattr(usage, "total_token_count"):
+            raise ValueError("Missing token counts in response")
+        
+        if usage.prompt_token_count < 0 or \
+           usage.candidates_token_count < 0 or \
+           usage.total_token_count < 0:
+            raise ValueError("Invalid negative token counts")
+        
+        usage_metadata = {
+            "input_tokens": usage.prompt_token_count,
+            "output_tokens": usage.candidates_token_count,
+            "total_tokens": usage.total_token_count
+        }
+        
+        # Step 6: Calculate duration and return
+        duration = time.time() - start_time
+        return {
+            "reply": reply,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # Step 7: Final failure handling
+        raise GeminiAPIError(f"Failed after 3 attempts: {str(e)}")
