@@ -48,6 +48,8 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 3. the guard checks staff IDs before any AI call and refuses requests for another employee's claims the agent also has a limit of 4 calls to prevent endless loops and unnecessary API costs --- 3B
 
+3. the AI is not allowed to approve claims or override financial rules the function decide_claim makes the decision in python and suspicious or unclear claims are handled safely and not sent to the manager --- 4
+
 4. if gemini fails the system retries up to 3 times if it still does not work it shows a friendly error message instead of crashing --- 1
 
 5. The users message is sent to gemini and the API key is loaded from env we never expose or print the API key --- 1
@@ -58,14 +60,20 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 6. used LangGraph's stategygraph to manage the agent workflow it has model and tool steps with edges deciding whether to call a tool again or stop
 
+6. we use a set of vendor, date pairs to detect duplicate claims vendor names are normalized before comparison making duplicate lookup fast even when there are many earlier claims --- 4
+
 7. we track token usage response time and API cost gemini provides token counts and LangSmith helps us monitor usage and cost --- 1
 
 7. Each gemini call is traced through LangSmith, which tracks token usage and cost the agent has a maximum of 4 AI calls per message to control usage --- 3B
+
+7. we track gemini token usage and response time through usage_metadata and LangSmith the receipt-reading step uses AI but the final claim decision is made in python without another AI call --- 4
 
 8. I implemented the gemini api call in gemini_client.py including retry handling error handling and token usage tracking --- 1
 
 8. I implemented handbook rule splitting, vector indexing and semantic search using ChromaDB, along with source id validation using rag. --- 2
 
-8. I implemented the get_my_expense_claims MCP tool in finnacle_mcp_server/server.py, which securely returns only the asking employee's claims sorted newest first
+8. I implemented the get_my_expense_claims MCP tool in finnacle_mcp_server/server.py, which securely returns only the asking employee's claims sorted newest first --- 3A
 
-8. implemented the guard in guard.py and the LangGraph agent in agent.py also tested that another employee's claims are refused before any AI call and that the agent stops after 4 calls
+8. implemented the guard in guard.py and the LangGraph agent in agent.py also tested that another employee's claims are refused before any AI call and that the agent stops after 4 calls --- 3B
+
+8. implemented the function decide_claim in claim_rules.py file which checks meal limits, the 30-day deadline and duplicate claims while sending uncertain cases for manager review --- 4
