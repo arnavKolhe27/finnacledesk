@@ -40,9 +40,13 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 1. we added an MCP tool server that connects the desk to tools the get_my_expense_claims function tool allows employees to retrieve their own expense claims --- 3A
 
+1. added an AI agent using LangGraph that can decide which tool to call The flow is AI call then tool call then again AI call, with a maximum of 4 AI calls per message --- 3B
+
 2. we use RAG to retrieve relevant handbook rules from chromaDB before sending them to gemini found_rule_ids method prevents unsupported rule ids from appearing as sources --- 2
 
 3. the claims tool accepts no employee id from the ai it gets the employee identity from trusted system context preventing the ai from accessing another employee's claims --- 3A
+
+3. the guard checks staff IDs before any AI call and refuses requests for another employee's claims the agent also has a limit of 4 calls to prevent endless loops and unnecessary API costs --- 3B
 
 4. if gemini fails the system retries up to 3 times if it still does not work it shows a friendly error message instead of crashing --- 1
 
@@ -52,10 +56,16 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 6. we use embeddings cosine similarity and ChromaDB they help us find the most relevant handbook rules for a user's question instead of searching only for exact words --- 2
 
+6. used LangGraph's stategygraph to manage the agent workflow it has model and tool steps with edges deciding whether to call a tool again or stop
+
 7. we track token usage response time and API cost gemini provides token counts and LangSmith helps us monitor usage and cost --- 1
+
+7. Each gemini call is traced through LangSmith, which tracks token usage and cost the agent has a maximum of 4 AI calls per message to control usage --- 3B
 
 8. I implemented the gemini api call in gemini_client.py including retry handling error handling and token usage tracking --- 1
 
 8. I implemented handbook rule splitting, vector indexing and semantic search using ChromaDB, along with source id validation using rag. --- 2
 
 8. I implemented the get_my_expense_claims MCP tool in finnacle_mcp_server/server.py, which securely returns only the asking employee's claims sorted newest first
+
+8. implemented the guard in guard.py and the LangGraph agent in agent.py also tested that another employee's claims are refused before any AI call and that the agent stops after 4 calls
