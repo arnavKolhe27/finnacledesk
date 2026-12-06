@@ -36,18 +36,26 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1. it is a Finance help desk employees ask questions through the chat and the backend handles them using handle function each part has its own responsibility which keeps the system simple and organised
-Chat page, Server, handle, Agent, Tools
+Chat page, Server, handle, Agent, Tools --- 1
 
-2.
+1. we added an MCP tool server that connects the desk to tools the get_my_expense_claims function tool allows employees to retrieve their own expense claims --- 3A
 
-3.
+2. we use RAG to retrieve relevant handbook rules from chromaDB before sending them to gemini found_rule_ids method prevents unsupported rule ids from appearing as sources --- 2
 
-4. if gemini fails the system retries up to 3 times if it still does not work it shows a friendly error message instead of crashing
+3. the claims tool accepts no employee id from the ai it gets the employee identity from trusted system context preventing the ai from accessing another employee's claims --- 3A
 
-5.
+4. if gemini fails the system retries up to 3 times if it still does not work it shows a friendly error message instead of crashing --- 1
 
-6. we use embeddings cosine similarity and ChromaDB they help us find the most relevant handbook rules for a user's question instead of searching only for exact words
+5. The users message is sent to gemini and the API key is loaded from env we never expose or print the API key --- 1
 
-7. we track token usage response time and API cost gemini provides token counts and LangSmith helps us monitor usage and cost
+5. the claims tool reads the employee id from some method not from the user's message this keeps identity under system control --- 3A
 
-8.
+6. we use embeddings cosine similarity and ChromaDB they help us find the most relevant handbook rules for a user's question instead of searching only for exact words --- 2
+
+7. we track token usage response time and API cost gemini provides token counts and LangSmith helps us monitor usage and cost --- 1
+
+8. I implemented the gemini api call in gemini_client.py including retry handling error handling and token usage tracking --- 1
+
+8. I implemented handbook rule splitting, vector indexing and semantic search using ChromaDB, along with source id validation using rag. --- 2
+
+8. I implemented the get_my_expense_claims MCP tool in finnacle_mcp_server/server.py, which securely returns only the asking employee's claims sorted newest first
