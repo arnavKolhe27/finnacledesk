@@ -50,7 +50,7 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 3. the AI is not allowed to approve claims or override financial rules the function decide_claim makes the decision in python and suspicious or unclear claims are handled safely and not sent to the manager --- 4
 
-3. The agent cannot access another employee's claims, run endlessly, or make financial decisions independently we enforce this through the guard, restricted MCP tools, a four-call limit, Python claim rules, and secure manager approvals --- 5
+3. a manager's approval link cannot be forged or modified, and only the first decision is accepted. We enforce this using HMAC-SHA256 signatures and a guarded database update.
 
 4. if gemini fails the system retries up to 3 times if it still does not work it shows a friendly error message instead of crashing --- 1
 
@@ -58,13 +58,13 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 5. the claims tool reads the employee id from some method not from the user's message this keeps identity under system control --- 3A
 
-5. We use vector similarity search for RAG, StateGraph for agent flow, sets for duplicate detection, and HMAC-SHA256 with compare_digest() and guarded SQL updates to secure manager approvals and prevent multiple decisions --- 5
-
 6. we use embeddings cosine similarity and ChromaDB they help us find the most relevant handbook rules for a user's question instead of searching only for exact words --- 2
 
 6. used LangGraph's stategygraph to manage the agent workflow it has model and tool steps with edges deciding whether to call a tool again or stop
 
 6. we use a set of vendor, date pairs to detect duplicate claims vendor names are normalized before comparison making duplicate lookup fast even when there are many earlier claims --- 4
+
+6. we use HMAC-SHA256 to sign approval links and hmac.compare_digest() to compare signatures securely. A single guarded sql update with a row count ensures only the first manager decision is recorded.
 
 7. we track token usage response time and API cost gemini provides token counts and LangSmith helps us monitor usage and cost --- 1
 
@@ -82,4 +82,4 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 8. implemented the function decide_claim in claim_rules.py file which checks meal limits, the 30-day deadline and duplicate claims while sending uncertain cases for manager review --- 4
 
-8. I worked module by module, implementing Gemini, RAG, MCP tools, the agent, claim rules, and evaluations. In Module 5, I worked on secure manager approvals using signed links, token verification, and a database update that ensures only the first decision is accepted --- 5
+8. orked on secure manager approvals using signed links, token verification, and a database update that ensures only the first decision is accepted --- 5
