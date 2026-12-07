@@ -42,7 +42,13 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 1. added an AI agent using LangGraph that can decide which tool to call The flow is AI call then tool call then again AI call, with a maximum of 4 AI calls per message --- 3B
 
+1. uses recorded gemini responses in replay mode to run evaluations without making live API calls github actions automatically runs tests and evals on every push helping catch broken rules early --- 6
+
+
 2. we use RAG to retrieve relevant handbook rules from chromaDB before sending them to gemini found_rule_ids method prevents unsupported rule ids from appearing as sources --- 2
+
+2. we use evals to check whether the AI gives the expected result, including handling hidden instructions correctly we also check hallucination rate and run 14 recorded scenarios to verify consistent behaviour --- 6
+
 
 3. the claims tool accepts no employee id from the ai it gets the employee identity from trusted system context preventing the ai from accessing another employee's claims --- 3A
 
@@ -52,7 +58,9 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 3. a manager's approval link cannot be forged or modified, and only the first decision is accepted. We enforce this using HMAC-SHA256 signatures and a guarded database update.
 
+
 4. if gemini fails the system retries up to 3 times if it still does not work it shows a friendly error message instead of crashing --- 1
+
 
 5. The users message is sent to gemini and the API key is loaded from env we never expose or print the API key --- 1
 
@@ -72,6 +80,9 @@ Chat page, Server, handle, Agent, Tools --- 1
 
 7. we track gemini token usage and response time through usage_metadata and LangSmith the receipt-reading step uses AI but the final claim decision is made in python without another AI call --- 4
 
+7. replay mode makes no Gemini API calls, so evals use no API credits and have no live-model cost we measure cost and latency in the eval report, along with task success and hallucination rate --- 6
+
+
 8. I implemented the gemini api call in gemini_client.py including retry handling error handling and token usage tracking --- 1
 
 8. I implemented handbook rule splitting, vector indexing and semantic search using ChromaDB, along with source id validation using rag. --- 2
@@ -83,3 +94,5 @@ Chat page, Server, handle, Agent, Tools --- 1
 8. implemented the function decide_claim in claim_rules.py file which checks meal limits, the 30-day deadline and duplicate claims while sending uncertain cases for manager review --- 4
 
 8. orked on secure manager approvals using signed links, token verification, and a database update that ensures only the first decision is accepted --- 5
+
+8. added two evaluation scenarios -- a normal receipt that should be approved and a receipt containing hidden instructions that should go to manager review. I used Kiro, checked its changes, and verified the results through tests and github actions --- 6
